@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#064e3b" />
+  <meta name="theme-color" content="#064e3b" /><link id="pwa-manifest" rel="manifest"
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Fardo Limpo" />
@@ -528,6 +528,56 @@ ${url}`);
     }
 
     renderAll();
-  </script>
+  <script>(function () {
+  const iconSvg = encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#064e3b"/><text x="96" y="118" font-family="Arial,sans-serif" font-size="72" font-weight="bold" fill="#ffffff" text-anchor="middle">FL</text></svg>'
+  );
+  const iconUrl = `data:image/svg+xml,${iconSvg}`;
+
+  const manifest = {
+    name: "Fardo Limpo",
+    short_name: "Fardo Limpo",
+    start_url: "/Fardo-limpo/",
+    scope: "/Fardo-limpo/",
+    display: "standalone",
+    background_color: "#064e3b",
+    theme_color: "#064e3b",
+    icons: [
+      { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+      { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any" }
+    ]
+  };
+
+  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+  const manifestLink = document.getElementById("pwa-manifest");
+  if (manifestLink) {
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+  }
+
+  if ("serviceWorker" in navigator) {
+    const swCode = `
+      const CACHE_NAME = "fardo-limpo-v1";
+      self.addEventListener("install", (event) => {
+        event.waitUntil(
+          caches.open(CACHE_NAME).then((cache) => cache.addAll(["/Fardo-limpo/"]))
+        );
+        self.skipWaiting();
+      });
+      self.addEventListener("activate", (event) => {
+        event.waitUntil(self.clients.claim());
+      });
+      self.addEventListener("fetch", (event) => {
+        if (event.request.method !== "GET") return;
+        event.respondWith(
+          fetch(event.request).catch(() => caches.match(event.request))
+        );
+      });
+    `;
+    const swBlob = new Blob([swCode], { type: "application/javascript" });
+    const swUrl = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swUrl, { scope: "/Fardo-limpo/" }).catch(() => {});
+  }
+})();
+</script>
 </body>
-                                                                                </html>
+</html>
