@@ -8,39 +8,85 @@
   <meta name="description" content="Sistema de triagem e compra/venda de resíduos têxteis com certificado MTR" />
   <link id="pwa-manifest" rel="manifest" href="/Fardo-limpo/manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen">
   <header class="bg-emerald-950 text-white px-4 py-4 shadow">
-    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-800 flex items-center justify-center font-bold text-lg">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-800 flex items-center justify-center font-bold text-lg">
           FL
         </div>
-        <div>
-          <h1 class="font-bold text-base leading-tight">Fardo Limpo</h1>
-          <p class="text-xs text-emerald-200">Triagem &amp; Escoamento Têxtil</p>
+        <div class="truncate">
+          <h1 class="font-bold text-base leading-tight truncate">Fardo Limpo</h1>
+          <p id="subtitulo-header" class="text-xs text-emerald-200 truncate">Triagem &amp; Escoamento Têxtil</p>
         </div>
       </div>
-      <span id="status-conexao" class="text-xs bg-emerald-900 px-2.5 py-1 rounded-full text-emerald-100">
-        Online
-      </span>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="badge-sessao" class="text-xs bg-emerald-900 px-2.5 py-1 rounded-full text-emerald-100">
+          Visitante
+        </span>
+        <button type="button" id="btn-topo-auth" class="text-xs bg-emerald-700 hover:bg-emerald-600 px-3 py-1.5 rounded-lg font-semibold">
+          Entrar
+        </button>
+        <span id="status-conexao" class="hidden sm:inline text-xs bg-emerald-900 px-2.5 py-1 rounded-full text-emerald-100">
+          Online
+        </span>
+      </div>
     </div>
   </header>
 
   <main class="max-w-3xl mx-auto p-4 space-y-4">
-    <nav class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-xl shadow-sm">
-      <button type="button" data-aba="geral" class="aba-btn bg-emerald-900 text-white py-2 px-3 rounded-lg text-sm font-semibold">
+    <!-- Barra de Sessão Ativa (quando logado) -->
+    <div id="barra-usuario-logado" class="hidden bg-emerald-900 text-white px-4 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
+      <div class="truncate">
+        Logado como: <strong id="texto-usuario-logado"></strong>
+      </div>
+      <button type="button" id="btn-sair-sessao" class="bg-emerald-950 hover:bg-emerald-800 px-2.5 py-1 rounded-lg font-semibold shrink-0">
+        Sair
+      </button>
+    </div>
+
+    <!-- Tela de Login Unificada (Admin Único ou Usuário Cadastrado) -->
+    <section id="tela-login-geral" class="hidden bg-white p-4 rounded-xl shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-base">Entrar no Fardo Limpo</h2>
+        <button type="button" id="btn-fechar-login" class="text-xs text-slate-500 hover:text-slate-800 font-semibold">
+          Fechar
+        </button>
+      </div>
+      <p class="text-xs text-slate-600">
+        Use o e-mail e senha do <strong>administrador</strong> ou de um <strong>usuário cadastrado</strong>.
+      </p>
+      <form id="form-login-geral" class="space-y-2.5">
+        <input id="geral-login-email" type="email" required placeholder="E-mail" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="geral-login-senha" type="password" required placeholder="Senha" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <button type="submit" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-semibold">
+          Acessar Conta
+        </button>
+      </form>
+      <div class="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-lg space-y-1">
+        <p>Admin padrão: <code id="dica-admin">admin@fardolimpo.com / 1234</code></p>
+        <p>Usuário exemplo: <code id="dica-usuario">operador@empresa.com / 123456</code></p>
+      </div>
+    </section>
+
+    <!-- Menu Principal -->
+    <nav class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-xl shadow-sm">
+      <button type="button" data-aba="geral" class="aba-btn bg-emerald-900 text-white py-2 px-2 rounded-lg text-xs font-semibold">
         Visão Geral
       </button>
-      <button type="button" data-aba="gerador" class="aba-btn text-slate-700 py-2 px-3 rounded-lg text-sm font-semibold">
-        Sou Confecção
+      <button type="button" data-aba="gerador" class="aba-btn text-slate-700 py-2 px-2 rounded-lg text-xs font-semibold">
+        Confecção
       </button>
-      <button type="button" data-aba="comprador" class="aba-btn text-slate-700 py-2 px-3 rounded-lg text-sm font-semibold">
-        Sou Comprador
+      <button type="button" data-aba="comprador" class="aba-btn text-slate-700 py-2 px-2 rounded-lg text-xs font-semibold">
+        Comprador
+      </button>
+      <button type="button" data-aba="admin" class="aba-btn text-slate-700 py-2 px-2 rounded-lg text-xs font-semibold">
+        Administrar
       </button>
     </nav>
 
+    <!-- Indicadores (KPIs) -->
     <section class="grid grid-cols-2 gap-3">
       <div class="bg-white p-4 rounded-xl shadow-sm">
         <p class="text-xs text-slate-500">Total Triado</p>
@@ -64,6 +110,7 @@
       </div>
     </section>
 
+    <!-- Aba 1: Visão Geral -->
     <section id="painel-geral" class="painel-aba bg-white p-4 rounded-xl shadow-sm space-y-3">
       <h2 class="font-bold text-base">Simulador de Fardo</h2>
       <label class="block text-sm text-slate-700">
@@ -82,6 +129,7 @@
       </div>
     </section>
 
+    <!-- Aba 2: Sou Confecção -->
     <section id="painel-gerador" class="painel-aba hidden bg-white p-4 rounded-xl shadow-sm space-y-3">
       <h2 class="font-bold text-base">Cadastrar Lote da Confecção</h2>
       <form id="form-lote" class="space-y-3">
@@ -94,28 +142,278 @@
       <ul id="lista-lotes" class="divide-y text-sm"></ul>
     </section>
 
+    <!-- Aba 3: Sou Comprador -->
     <section id="painel-comprador" class="painel-aba hidden bg-white p-4 rounded-xl shadow-sm space-y-3">
       <h2 class="font-bold text-base">Lotes Disponíveis para Compra</h2>
       <div id="lista-comprador" class="space-y-2 text-sm"></div>
     </section>
+
+    <!-- Aba 4: Administrar -->
+    <section id="painel-admin" class="painel-aba hidden space-y-4">
+      <!-- Bloqueio / Login do Único Administrador -->
+      <div id="box-login-admin" class="bg-white p-4 rounded-xl shadow-sm space-y-3">
+        <h2 class="font-bold text-base">Acesso do Administrador (Conta Única)</h2>
+        <p class="text-xs text-slate-600">
+          O sistema permite apenas <strong>1 administrador</strong> e <strong>cadastros ilimitados de usuários (com login e senha) e empresas</strong>.
+        </p>
+        <form id="form-login-admin" class="space-y-2.5">
+          <input id="login-email" type="email" required placeholder="E-mail do administrador" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="login-pin" type="password" required placeholder="Senha / PIN do administrador" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <button type="submit" class="w-full bg-emerald-900 text-white py-2.5 rounded-lg text-sm font-semibold">
+            Entrar como Administrador
+          </button>
+        </form>
+        <p class="text-xs text-slate-500">
+          Padrão inicial: <code id="dica-admin-box">admin@fardolimpo.com / 1234</code>
+        </p>
+      </div>
+
+      <!-- Conteúdo Liberado Após Login do Administrador -->
+      <div id="box-painel-admin" class="hidden space-y-4">
+        <div class="bg-emerald-950 text-white p-3.5 rounded-xl flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs text-emerald-200">Administrador Ativo (1/1)</p>
+            <p id="admin-info-topo" class="font-bold text-sm"></p>
+          </div>
+          <button type="button" id="btn-sair-admin" class="text-xs bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg font-semibold">
+            Sair
+          </button>
+        </div>
+
+        <!-- Submenu do Administrador -->
+        <div class="grid grid-cols-4 gap-1.5 bg-emerald-950/5 p-1.5 rounded-xl">
+          <button type="button" data-sub="cadastro" class="sub-btn bg-emerald-800 text-white py-2 px-1.5 rounded-lg text-xs font-semibold">
+            Cadastro
+          </button>
+          <button type="button" data-sub="mtr" class="sub-btn bg-white text-slate-700 py-2 px-1.5 rounded-lg text-xs font-semibold">
+            Salvar MTR
+          </button>
+          <button type="button" data-sub="rastreio" class="sub-btn bg-white text-slate-700 py-2 px-1.5 rounded-lg text-xs font-semibold">
+            Rastrear
+          </button>
+          <button type="button" data-sub="conta-admin" class="sub-btn bg-white text-slate-700 py-2 px-1.5 rounded-lg text-xs font-semibold">
+            Conta Admin
+          </button>
+        </div>
+
+        <!-- Opção 1: Cadastro Ilimitado de Empresas e Usuários -->
+        <div id="sub-cadastro" class="sub-painel bg-white p-4 rounded-xl shadow-sm space-y-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-base">Cadastrar Empresa (Sem Limite)</h2>
+              <span id="contador-cadastro-empresas" class="text-xs bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full font-semibold"></span>
+            </div>
+            <form id="form-empresa" class="space-y-2.5">
+              <input id="emp-nome" type="text" required placeholder="Nome da Empresa / Confecção / Recicladora" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input id="emp-cnpj" type="text" required placeholder="CNPJ (ex.: 00.000.000/0001-00)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <select id="emp-perfil" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                <option value="Confecção (Gerador)">Confecção (Gerador)</option>
+                <option value="Recicladora / Comprador">Recicladora / Comprador</option>
+                <option value="Transportador">Transportador</option>
+              </select>
+              <input id="emp-cidade" type="text" required placeholder="Cidade / UF (ex.: Gaspar - SC)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input id="emp-contato" type="text" required placeholder="WhatsApp / Telefone" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <button type="submit" class="w-full bg-emerald-800 text-white py-2.5 rounded-lg text-sm font-semibold">
+                Salvar Empresa
+              </button>
+            </form>
+          </div>
+
+          <hr />
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-base">Cadastrar Usuário com Login e Senha (Sem Limite)</h2>
+              <span id="contador-usuarios" class="text-xs bg-slate-100 text-slate-800 px-2 py-0.5 rounded-full font-semibold"></span>
+            </div>
+            <form id="form-usuario" class="space-y-2.5">
+              <input id="usr-nome" type="text" required placeholder="Nome completo do usuário" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input id="usr-email" type="email" required placeholder="E-mail de login do usuário" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input id="usr-senha" type="password" required minlength="4" placeholder="Senha de acesso do usuário (mín. 4 caracteres)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input id="usr-empresa" type="text" required placeholder="Empresa vinculada (ex.: Confecção Vale)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <select id="usr-funcao" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                <option value="Operador Confecção">Operador Confecção</option>
+                <option value="Comprador">Comprador</option>
+                <option value="Motorista / Coleta">Motorista / Coleta</option>
+                <option value="Triagem">Triagem</option>
+              </select>
+              <button type="submit" class="w-full bg-slate-800 text-white py-2.5 rounded-lg text-sm font-semibold">
+                Salvar Usuário
+              </button>
+            </form>
+            <div id="lista-usuarios" class="space-y-2 text-sm pt-1"></div>
+          </div>
+        </div>
+
+        <!-- Opção 2: Salvar MTR -->
+        <div id="sub-mtr" class="sub-painel hidden bg-white p-4 rounded-xl shadow-sm space-y-3">
+          <h2 class="font-bold text-base">Registrar e Salvar MTR</h2>
+          <form id="form-mtr" class="space-y-2.5">
+            <input id="mtr-numero" type="text" required placeholder="Número do MTR (ex.: MTR-2026-0045)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <input id="mtr-empresa" type="text" required placeholder="Empresa Geradora / Destino" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <input id="mtr-material" type="text" required placeholder="Resíduo (ex.: Retalho Algodão - 150 kg)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <select id="mtr-status" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="Emitido / Aguardando Coleta">Emitido / Aguardando Coleta</option>
+              <option value="Em Transporte">Em Transporte</option>
+              <option value="Destinação Concluída (CDF)">Destinação Concluída (CDF)</option>
+            </select>
+            <button type="submit" class="w-full bg-emerald-800 text-white py-2.5 rounded-lg text-sm font-semibold">
+              Salvar MTR no App
+            </button>
+          </form>
+
+          <div class="pt-2">
+            <h3 class="text-xs font-bold uppercase text-slate-500 mb-2">MTRs Salvos</h3>
+            <div id="lista-mtrs" class="space-y-2 text-sm"></div>
+          </div>
+        </div>
+
+        <!-- Opção 3: Rastrear Empresas -->
+        <div id="sub-rastreio" class="sub-painel hidden bg-white p-4 rounded-xl shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-bold text-base">Rastrear Empresas</h2>
+            <span id="contador-empresas" class="text-xs bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full font-semibold">0 empresas</span>
+          </div>
+          <input id="busca-empresa" type="text" placeholder="Buscar por nome, CNPJ, cidade ou status..." class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <div id="lista-empresas" class="space-y-2.5 text-sm"></div>
+        </div>
+
+        <!-- Opção 4: Conta Única do Administrador -->
+        <div id="sub-conta-admin" class="sub-painel hidden bg-white p-4 rounded-xl shadow-sm space-y-3">
+          <h2 class="font-bold text-base">Dados da Conta Única de Administrador</h2>
+          <p class="text-xs text-slate-500">
+            Há apenas 1 conta de administrador no sistema. Atualizar aqui altera os dados da conta principal.
+          </p>
+          <form id="form-conta-admin" class="space-y-2.5">
+            <input id="cfg-admin-nome" type="text" required placeholder="Nome do administrador" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <input id="cfg-admin-email" type="email" required placeholder="E-mail de login" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <input id="cfg-admin-pin" type="text" required placeholder="Nova senha / PIN" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <button type="submit" class="w-full bg-emerald-900 text-white py-2.5 rounded-lg text-sm font-semibold">
+              Atualizar Conta do Administrador
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
-    const lotes = [
+    // 1 único administrador permitido no sistema
+    const adminConta = JSON.parse(localStorage.getItem("fl_admin_unico")) || {
+      nome: "Administrador Principal",
+      email: "admin@fardolimpo.com",
+      pin: "1234"
+    };
+
+    // Sessão ativa: { tipo: "admin" | "usuario", nome, email, extra } ou null
+    let sessaoAtual = JSON.parse(sessionStorage.getItem("fl_sessao_atual")) || null;
+
+    // Listas sem limite de usuários ou empresas
+    const lotes = JSON.parse(localStorage.getItem("fl_lotes")) || [
       { id: 1, tipo: "Malha algodão mescla", kg: 113, precoKg: 1.7 }
     ];
+
+    const empresas = JSON.parse(localStorage.getItem("fl_empresas")) || [
+      {
+        id: 101,
+        nome: "Confecção Vale Têxtil Ltda",
+        cnpj: "12.345.678/0001-90",
+        perfil: "Confecção (Gerador)",
+        cidade: "Gaspar - SC",
+        contato: "(47) 99999-1111",
+        etapa: "Coleta Agendada"
+      }
+    ];
+
+    const usuarios = JSON.parse(localStorage.getItem("fl_usuarios")) || [
+      {
+        id: 301,
+        nome: "Operador Exemplo",
+        email: "operador@empresa.com",
+        senha: "123",
+        empresa: "Confecção Vale Têxtil Ltda",
+        funcao: "Operador Confecção"
+      }
+    ];
+
+    const mtrs = JSON.parse(localStorage.getItem("fl_mtrs")) || [
+      {
+        id: 201,
+        numero: "MTR-2026-0001",
+        empresa: "Confecção Vale Têxtil Ltda",
+        material: "Malha algodão - 113 kg",
+        status: "Emitido / Aguardando Coleta",
+        data: "27/11/2026"
+      }
+    ];
+
+    function salvarStorage() {
+      localStorage.setItem("fl_admin_unico", JSON.stringify(adminConta));
+      localStorage.setItem("fl_lotes", JSON.stringify(lotes));
+      localStorage.setItem("fl_empresas", JSON.stringify(empresas));
+      localStorage.setItem("fl_usuarios", JSON.stringify(usuarios));
+      localStorage.setItem("fl_mtrs", JSON.stringify(mtrs));
+    }
+
+    function salvarSessao() {
+      if (sessaoAtual) {
+        sessionStorage.setItem("fl_sessao_atual", JSON.stringify(sessaoAtual));
+      } else {
+        sessionStorage.removeItem("fl_sessao_atual");
+      }
+    }
 
     function formatBRL(valor) {
       return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
+    function atualizarSessaoUI() {
+      const isAdmin = sessaoAtual && sessaoAtual.tipo === "admin";
+      const isUsuario = sessaoAtual && sessaoAtual.tipo === "usuario";
+
+      const boxLoginAdmin = document.getElementById("box-login-admin");
+      const boxPainelAdmin = document.getElementById("box-painel-admin");
+      const badgeSessao = document.getElementById("badge-sessao");
+      const btnTopoAuth = document.getElementById("btn-topo-auth");
+      const barraLogado = document.getElementById("barra-usuario-logado");
+      const textoLogado = document.getElementById("texto-usuario-logado");
+
+      document.getElementById("dica-admin").innerText = `${adminConta.email} / ${adminConta.pin}`;
+      document.getElementById("dica-admin-box").innerText = `${adminConta.email} / ${adminConta.pin}`;
+      document.getElementById("dica-usuario").innerText = "operador@empresa.com / 123";
+
+      if (isAdmin) {
+        badgeSessao.innerText = "Admin (1/1)";
+        btnTopoAuth.classList.add("hidden");
+        barraLogado.classList.remove("hidden");
+        textoLogado.innerText = `${adminConta.nome} (Administrador)`;
+        boxLoginAdmin.classList.add("hidden");
+        boxPainelAdmin.classList.remove("hidden");
+        document.getElementById("admin-info-topo").innerText = `${adminConta.nome} (${adminConta.email})`;
+        document.getElementById("cfg-admin-nome").value = adminConta.nome;
+        document.getElementById("cfg-admin-email").value = adminConta.email;
+        document.getElementById("cfg-admin-pin").value = adminConta.pin;
+      } else if (isUsuario) {
+        badgeSessao.innerText = "Usuário";
+        btnTopoAuth.classList.add("hidden");
+        barraLogado.classList.remove("hidden");
+        textoLogado.innerText = `${sessaoAtual.nome} · ${sessaoAtual.funcao} (${sessaoAtual.empresa})`;
+        boxLoginAdmin.classList.remove("hidden");
+        boxPainelAdmin.classList.add("hidden");
+      } else {
+        badgeSessao.innerText = "Visitante";
+        btnTopoAuth.classList.remove("hidden");
+        barraLogado.classList.add("hidden");
+        boxLoginAdmin.classList.remove("hidden");
+        boxPainelAdmin.classList.add("hidden");
+      }
+    }
+
     function updateSimulator() {
       const kg = Number(document.getElementById("sim-slider").value);
-      const receita = kg * 1.7;
-      const economia = kg * 0.8;
       document.getElementById("sim-kg-label").innerText = `${kg} kg`;
-      document.getElementById("sim-receita").innerText = formatBRL(receita);
-      document.getElementById("sim-economia").innerText = formatBRL(economia);
+      document.getElementById("sim-receita").innerText = formatBRL(kg * 1.7);
+      document.getElementById("sim-economia").innerText = formatBRL(kg * 0.8);
     }
 
     function renderAll() {
@@ -142,11 +440,230 @@
         listaComprador.appendChild(card);
       });
 
-      if (window.lucide) {
-        window.lucide.createIcons();
-      }
+      renderUsuarios();
+      renderMtrs();
+      renderEmpresas();
+      atualizarSessaoUI();
     }
 
+    function renderUsuarios() {
+      document.getElementById("contador-usuarios").innerText = `${usuarios.length} cadastrado(s) · Ilimitado`;
+      const container = document.getElementById("lista-usuarios");
+      container.innerHTML = "";
+
+      if (usuarios.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500">Nenhum usuário cadastrado ainda.</p>`;
+        return;
+      }
+
+      usuarios.forEach((u) => {
+        const div = document.createElement("div");
+        div.className = "border rounded-lg p-2.5 flex items-center justify-between gap-2";
+        div.innerHTML = `
+          <div>
+            <p class="font-semibold text-slate-900">${u.nome} <span class="text-xs font-normal text-emerald-800">(${u.funcao})</span></p>
+            <p class="text-xs text-slate-500">${u.email} · ${u.empresa}</p>
+          </div>
+          <button type="button" onclick="excluirUsuario(${u.id})" class="text-xs text-red-600 font-medium">Excluir</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function renderMtrs() {
+      const container = document.getElementById("lista-mtrs");
+      container.innerHTML = "";
+      if (mtrs.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500">Nenhum MTR salvo ainda.</p>`;
+        return;
+      }
+
+      mtrs.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "border rounded-lg p-3 space-y-1";
+        div.innerHTML = `
+          <div class="flex items-center justify-between">
+            <strong class="text-emerald-900">${item.numero}</strong>
+            <span class="text-xs bg-slate-100 px-2 py-0.5 rounded-full">${item.data}</span>
+          </div>
+          <p class="text-xs font-medium text-slate-800">${item.empresa}</p>
+          <p class="text-xs text-slate-500">${item.material}</p>
+          <div class="pt-1 flex items-center justify-between gap-2">
+            <span class="text-xs bg-emerald-50 text-emerald-900 px-2 py-0.5 rounded">${item.status}</span>
+            <button type="button" onclick="excluirMtr(${item.id})" class="text-xs text-red-600 font-medium">Excluir</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function renderEmpresas() {
+      document.getElementById("contador-cadastro-empresas").innerText = `${empresas.length} cadastrada(s) · Ilimitado`;
+      const termo = (document.getElementById("busca-empresa").value || "").toLowerCase();
+      const filtradas = empresas.filter((e) =>
+        `${e.nome} ${e.cnpj} ${e.perfil} ${e.cidade} ${e.etapa}`.toLowerCase().includes(termo)
+      );
+
+      document.getElementById("contador-empresas").innerText = `${filtradas.length} empresa(s)`;
+      const container = document.getElementById("lista-empresas");
+      container.innerHTML = "";
+
+      if (filtradas.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500">Nenhuma empresa encontrada.</p>`;
+        return;
+      }
+
+      filtradas.forEach((emp) => {
+        const div = document.createElement("div");
+        div.className = "border rounded-lg p-3 space-y-2";
+        div.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="font-bold text-slate-900">${emp.nome}</p>
+              <p class="text-xs text-slate-500">${emp.perfil} · ${emp.cidade}</p>
+              <p class="text-xs text-slate-500">CNPJ: ${emp.cnpj} · Tel: ${emp.contato}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t">
+            <label class="text-xs text-slate-600 flex items-center gap-1.5">
+              Status:
+              <select onchange="atualizarEtapaEmpresa(${emp.id}, this.value)" class="border rounded px-2 py-1 text-xs bg-white">
+                <option value="Cadastrada" ${emp.etapa === "Cadastrada" ? "selected" : ""}>Cadastrada</option>
+                <option value="Coleta Agendada" ${emp.etapa === "Coleta Agendada" ? "selected" : ""}>Coleta Agendada</option>
+                <option value="Em Triagem" ${emp.etapa === "Em Triagem" ? "selected" : ""}>Em Triagem</option>
+                <option value="MTR Emitido" ${emp.etapa === "MTR Emitido" ? "selected" : ""}>MTR Emitido</option>
+                <option value="Concluído" ${emp.etapa === "Concluído" ? "selected" : ""}>Concluído</option>
+              </select>
+            </label>
+            <button type="button" onclick="excluirEmpresa(${emp.id})" class="text-xs text-red-600 font-medium">Remover</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    window.atualizarEtapaEmpresa = function (id, novaEtapa) {
+      const alvo = empresas.find((e) => e.id === id);
+      if (alvo) {
+        alvo.etapa = novaEtapa;
+        salvarStorage();
+      }
+    };
+
+    window.excluirEmpresa = function (id) {
+      const idx = empresas.findIndex((e) => e.id === id);
+      if (idx > -1) {
+        empresas.splice(idx, 1);
+        salvarStorage();
+        renderEmpresas();
+      }
+    };
+
+    window.excluirUsuario = function (id) {
+      const idx = usuarios.findIndex((u) => u.id === id);
+      if (idx > -1) {
+        usuarios.splice(idx, 1);
+        salvarStorage();
+        renderUsuarios();
+      }
+    };
+
+    window.excluirMtr = function (id) {
+      const idx = mtrs.findIndex((m) => m.id === id);
+      if (idx > -1) {
+        mtrs.splice(idx, 1);
+        salvarStorage();
+        renderMtrs();
+      }
+    };
+
+    // Login unificado (Admin ou Usuário cadastrado)
+    document.getElementById("btn-topo-auth").addEventListener("click", () => {
+      document.getElementById("tela-login-geral").classList.toggle("hidden");
+    });
+
+    document.getElementById("btn-fechar-login").addEventListener("click", () => {
+      document.getElementById("tela-login-geral").classList.add("hidden");
+    });
+
+    document.getElementById("form-login-geral").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("geral-login-email").value.trim().toLowerCase();
+      const senha = document.getElementById("geral-login-senha").value;
+
+      if (email === adminConta.email.toLowerCase() && senha === adminConta.pin) {
+        sessaoAtual = { tipo: "admin", nome: adminConta.nome, email: adminConta.email };
+        salvarSessao();
+        e.target.reset();
+        document.getElementById("tela-login-geral").classList.add("hidden");
+        atualizarSessaoUI();
+        return;
+      }
+
+      const usuarioEncontrado = usuarios.find(
+        (u) => u.email.toLowerCase() === email && u.senha === senha
+      );
+
+      if (usuarioEncontrado) {
+        sessaoAtual = {
+          tipo: "usuario",
+          nome: usuarioEncontrado.nome,
+          email: usuarioEncontrado.email,
+          funcao: usuarioEncontrado.funcao,
+          empresa: usuarioEncontrado.empresa
+        };
+        salvarSessao();
+        e.target.reset();
+        document.getElementById("tela-login-geral").classList.add("hidden");
+        atualizarSessaoUI();
+        alert(`Bem-vindo, ${usuarioEncontrado.nome}!`);
+      } else {
+        alert("E-mail ou senha inválidos.");
+      }
+    });
+
+    function encerrarSessao() {
+      sessaoAtual = null;
+      salvarSessao();
+      atualizarSessaoUI();
+    }
+
+    document.getElementById("btn-sair-sessao").addEventListener("click", encerrarSessao);
+    document.getElementById("btn-sair-admin").addEventListener("click", encerrarSessao);
+
+    // Login direto na aba Administrar (somente conta única do admin)
+    document.getElementById("form-login-admin").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const pin = document.getElementById("login-pin").value.trim();
+
+      if (email === adminConta.email.toLowerCase() && pin === adminConta.pin) {
+        sessaoAtual = { tipo: "admin", nome: adminConta.nome, email: adminConta.email };
+        salvarSessao();
+        e.target.reset();
+        atualizarSessaoUI();
+      } else {
+        alert("E-mail ou senha do administrador incorretos.");
+      }
+    });
+
+    // Atualizar dados da conta única do administrador
+    document.getElementById("form-conta-admin").addEventListener("submit", (e) => {
+      e.preventDefault();
+      adminConta.nome = document.getElementById("cfg-admin-nome").value.trim();
+      adminConta.email = document.getElementById("cfg-admin-email").value.trim();
+      adminConta.pin = document.getElementById("cfg-admin-pin").value.trim();
+      if (sessaoAtual && sessaoAtual.tipo === "admin") {
+        sessaoAtual.nome = adminConta.nome;
+        sessaoAtual.email = adminConta.email;
+        salvarSessao();
+      }
+      salvarStorage();
+      atualizarSessaoUI();
+      alert("Conta única do administrador atualizada!");
+    });
+
+    // Navegação das abas principais
     document.querySelectorAll(".aba-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".aba-btn").forEach((b) => {
@@ -162,7 +679,24 @@
       });
     });
 
+    // Navegação do submenu Administrar
+    document.querySelectorAll(".sub-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sub-btn").forEach((b) => {
+          b.classList.remove("bg-emerald-800", "text-white");
+          b.classList.add("bg-white", "text-slate-700");
+        });
+        btn.classList.add("bg-emerald-800", "text-white");
+        btn.classList.remove("bg-white", "text-slate-700");
+
+        const alvo = btn.dataset.sub;
+        document.querySelectorAll(".sub-painel").forEach((p) => p.classList.add("hidden"));
+        document.getElementById(`sub-${alvo}`).classList.remove("hidden");
+      });
+    });
+
     document.getElementById("sim-slider").addEventListener("input", updateSimulator);
+    document.getElementById("busca-empresa").addEventListener("input", renderEmpresas);
 
     document.getElementById("form-lote").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -170,8 +704,58 @@
       const kg = Number(document.getElementById("lote-kg").value);
       if (!tipo || kg <= 0) return;
       lotes.push({ id: Date.now(), tipo, kg, precoKg: 1.7 });
+      salvarStorage();
       e.target.reset();
       renderAll();
+    });
+
+    document.getElementById("form-empresa").addEventListener("submit", (e) => {
+      e.preventDefault();
+      empresas.unshift({
+        id: Date.now(),
+        nome: document.getElementById("emp-nome").value.trim(),
+        cnpj: document.getElementById("emp-cnpj").value.trim(),
+        perfil: document.getElementById("emp-perfil").value,
+        cidade: document.getElementById("emp-cidade").value.trim(),
+        contato: document.getElementById("emp-contato").value.trim(),
+        etapa: "Cadastrada"
+      });
+      salvarStorage();
+      e.target.reset();
+      renderEmpresas();
+      alert("Empresa cadastrada com sucesso!");
+    });
+
+    document.getElementById("form-usuario").addEventListener("submit", (e) => {
+      e.preventDefault();
+      usuarios.unshift({
+        id: Date.now(),
+        nome: document.getElementById("usr-nome").value.trim(),
+        email: document.getElementById("usr-email").value.trim(),
+        senha: document.getElementById("usr-senha").value,
+        empresa: document.getElementById("usr-empresa").value.trim(),
+        funcao: document.getElementById("usr-funcao").value
+      });
+      salvarStorage();
+      e.target.reset();
+      renderUsuarios();
+      alert("Usuário cadastrado com login e senha!");
+    });
+
+    document.getElementById("form-mtr").addEventListener("submit", (e) => {
+      e.preventDefault();
+      mtrs.unshift({
+        id: Date.now(),
+        numero: document.getElementById("mtr-numero").value.trim(),
+        empresa: document.getElementById("mtr-empresa").value.trim(),
+        material: document.getElementById("mtr-material").value.trim(),
+        status: document.getElementById("mtr-status").value,
+        data: new Date().toLocaleDateString("pt-BR")
+      });
+      salvarStorage();
+      e.target.reset();
+      renderMtrs();
+      alert("MTR salvo no aplicativo!");
     });
 
     function atualizarConexao() {
