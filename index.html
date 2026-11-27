@@ -1,1 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fardo Limpo" />
+  <title>Fardo Limpo — Gestão & Marketplace de Resíduos Têxteis</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; -webkit-tap-highlight-color: transparent; }
+    .tab-active { background-color: #064e3b; color: #ffffff; }
+    .bag-azul { border-left: 6px solid #2563eb; }
+    .bag-vermelho { border-left: 6px solid #dc2626; }
+    .bag-verde { border-left: 6px solid #16a34a; }
+    .bag-cinza { border-left: 6px solid #64748b; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="pb-24">
 
+  <!-- Top App Bar -->
+  <header class="bg-emerald-950 text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-emerald-950 font-extrabold text-lg shadow shrink-0">
+          FL
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight tracking-tight">Fardo Limpo</h1>
+          <p class="text-[11px] text-emerald-300">Triagem & Escoamento Têxtil</p>
+        </div>
+      </div>
+      <button onclick="shareAppWhatsApp()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5 shadow-sm transition shrink-0">
+        <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Enviar Link
+      </button>
+    </div>
+
+    <!-- Role Switcher -->
+    <div class="max-w-4xl mx-auto px-4 pb-3">
+      <div class="grid grid-cols-3 gap-1.5 bg-emerald-900/80 p-1 rounded-xl">
+        <button onclick="switchView('geral')" id="btn-geral" class="tab-active py-2 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Visão Geral
+        </button>
+        <button onclick="switchView('gerador')" id="btn-gerador" class="text-emerald-200 hover:text-white py-2 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="scissors" class="w-3.5 h-3.5"></i> Sou Confecção
+        </button>
+        <button onclick="switchView('comprador')" id="btn-comprador" class="text-emerald-200 hover:text-white py-2 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="recycle" class="w-3.5 h-3.5"></i> Sou Comprador
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- ==================== VIEW 1: VISÃO GERAL & SIMULADOR ==================== -->
+    <section id="view-geral" class="space-y-6">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Total Triado</p>
+          <p id="kpi-total-kg" class="text-2xl font-extrabold text-slate-900 mt-1">225 kg</p>
+          <span class="text-[11px] text-emerald-600 font-semibold">+100% rastreado</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Disponível Agora</p>
+          <p id="kpi-disp-kg" class="text-2xl font-extrabold text-amber-600 mt-1">113 kg</p>
+          <span class="text-[11px] text-slate-500">Pronto p/ coleta</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Volume Negociado</p>
+          <p id="kpi-valor" class="text-2xl font-extrabold text-emerald-700 mt-1">R$ 358,50</p>
+          <span class="text-[11px] text-slate-500">Repasse direto</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">CO₂ Evitado</p>
+          <p id="kpi-co2" class="text-2xl font-extrabold text-teal-700 mt-1">562,5 kg</p>
+          <span class="text-[11px] text-teal-600 font-semibold">Impacto ESG</span>
+        </div>
+      </div>
+
+      <!-- Guia Rápido das 4 Cores -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-slate-900 text-base">Padrão de Triagem na Mesa de Corte</h2>
+          <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium">4 Categorias</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 flex items-start gap-3">
+            <span class="w-4 h-4 rounded-full bg-blue-600 mt-0.5 shrink-0"></span>
+            <div>
+              <p class="font-bold text-blue-950">Bag Azul — 100% Algodão</p>
+              <p class="text-xs text-blue-800 mt-0.5">Aparas limpas de fibras naturais. Alta procura por desfibradoras (R$ 1,50 a R$ 2,20/kg).</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-green-50/70 border border-green-200 flex items-start gap-3">
+            <span class="w-4 h-4 rounded-full bg-green-600 mt-0.5 shrink-0"></span>
+            <div>
+              <p class="font-bold text-green-950">Bag Verde — Retalhos &gt; 30cm</p>
+              <p class="text-xs text-green-800 mt-0.5">Pedaços aproveitáveis para upcycling, patchwork e artesanato (R$ 3,00 a R$ 8,00/kg).</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-red-50/70 border border-red-200 flex items-start gap-3">
+            <span class="w-4 h-4 rounded-full bg-red-600 mt-0.5 shrink-0"></span>
+            <div>
+              <p class="font-bold text-red-950">Bag Vermelho — Sintéticos</p>
+              <p class="text-xs text-red-800 mt-0.5">Poliéster, poliamida e elastano para enchimentos e mantas (R$ 0,70 a R$ 1,10/kg).</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-100 border border-slate-300 flex items-start gap-3">
+            <span class="w-4 h-4 rounded-full bg-slate-600 mt-0.5 shrink-0"></span>
+            <div>
+              <p class="font-bold text-slate-900">Bag Cinza — Mistos / Aviamentos</p>
+              <p class="text-xs text-slate-700 mt-0.5">Sobras mistas com papel, zíper ou entretela para destinação certificada (R$ 0,30 a R$ 0,50/kg).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulador de Ganho Mensal -->
+      <div class="bg-emerald-950 text-white p-5 rounded-2xl shadow-md space-y-4">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Simulador de Viabilidade</span>
+          <h2 class="text-lg font-bold mt-0.5">Quanto uma confecção ganha separando na fonte?</h2>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-emerald-200">Resíduo gerado por mês:</span>
+              <span id="sim-kg-label" class="font-bold text-white text-sm">600 kg / mês</span>
+            </div>
+            <input type="range" id="sim-slider" min="100" max="5000" step="100" value="600" oninput="updateSimulator()"
+              class="w-full accent-emerald-400 cursor-pointer" />
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <div class="bg-emerald-900/90 p-3.5 rounded-xl border border-emerald-800">
+              <p class="text-xs text-emerald-300">Receita Extra (Venda)</p>
+              <p id="sim-receita" class="text-xl font-extrabold text-white mt-0.5">R$ 1.020,00</p>
+              <p class="text-[11px] text-emerald-300 mt-0.5">Média R$ 1,70/kg triado</p>
+            </div>
+            <div class="bg-emerald-900/90 p-3.5 rounded-xl border border-emerald-800">
+              <p class="text-xs text-emerald-300">Economia de Caçamba</p>
+              <p id="sim-economia" class="text-xl font-extrabold text-emerald-400 mt-0.5">R$ 480,00</p>
+              <p class="text-[11px] text-emerald-300 mt-0.5">+ MTR/CDF incluso</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PAINEL DO GERADOR (CONFECÇÃO) ==================== -->
+    <section id="view-gerador" class="hidden space-y-5">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Perfil Gerador</span>
+          <h2 class="text-lg font-bold text-slate-900 mt-1">Registrar Novo Bag Cheio</h2>
+          <p class="text-xs text-slate-500">Informe os dados do bag fechado na mesa de corte</p>
+        </div>
+        <button onclick="openModal('modal-novo-bag')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Lançar Bag
+        </button>
+      </div>
+
+      <!-- Lista de Lotes do Gerador -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-800 text-sm">Meus Lotes & Certificados (MTR / CDF)</h3>
+          <span class="text-xs text-slate-500" id="count-gerador">5 registros</span>
+        </div>
+        <div id="lista-gerador" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: PAINEL DO COMPRADOR (RECICLADORA / UPCYCLING) ==================== -->
+    <section id="view-comprador" class="hidden space-y-5">
+      <!-- Rota Inteligente Consolidada -->
+      <div class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white p-4 rounded-2xl shadow-sm flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-1.5 text-emerald-400 text-xs font-bold">
+            <i data-lucide="truck" class="w-4 h-4"></i> ROTA INTELIGENTE — VALE DO ITAJAÍ
+          </div>
+          <p class="text-sm font-semibold mt-1" id="rota-resumo">3 lotes disponíveis somando 113 kg na região</p>
+          <p class="text-xs text-slate-300 mt-0.5">Reserve múltiplos bags na mesma rota para reduzir o frete por quilo.</p>
+        </div>
+      </div>
+
+      <!-- Filtros por Categoria -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="filterLots('Todos', this)" class="filter-btn bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-full shrink-0">Todos</button>
+        <button onclick="filterLots('Azul', this)" class="filter-btn bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-full shrink-0">🔵 Azul (Algodão)</button>
+        <button onclick="filterLots('Verde', this)" class="filter-btn bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-full shrink-0">🟢 Verde (Retalhos &gt;30cm)</button>
+        <button onclick="filterLots('Vermelho', this)" class="filter-btn bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-full shrink-0">🔴 Vermelho (Sintéticos)</button>
+        <button onclick="filterLots('Cinza', this)" class="filter-btn bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-full shrink-0">⚪ Cinza (Mistos)</button>
+      </div>
+
+      <!-- Marketplace de Lotes -->
+      <div id="lista-comprador" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: NOVO BAG ==================== -->
+  <div id="modal-novo-bag" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-base">Registrar Bag na Mesa de Corte</h3>
+        <button onclick="closeModal('modal-novo-bag')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="addNewBag(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nome da Confecção / Facção</label>
+          <input type="text" id="inp-empresa" required placeholder="Ex: Facção Textil Vale" value="Facção Textil Vale"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cidade / Bairro</label>
+            <input type="text" id="inp-cidade" required value="Gaspar - SC"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp (com DDD)</label>
+            <input type="tel" id="inp-whats" required value="5547999990001"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Cor do Bag (Triagem)</label>
+          <select id="inp-cor" onchange="autoPrice()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:outline-none focus:border-emerald-600">
+            <option value="Azul - 100% Algodão">🔵 Azul — 100% Algodão</option>
+            <option value="Verde - Retalhos >30cm">🟢 Verde — Retalhos &gt; 30cm (Upcycling)</option>
+            <option value="Vermelho - Sintéticos">🔴 Vermelho — Sintéticos / Poliéster</option>
+            <option value="Cinza - Mistos">⚪ Cinza — Mistos / Aviamentos</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Descrição do Tecido</label>
+          <input type="text" id="inp-material" required placeholder="Ex: Aparas de Meia Malha Fio 30" value="Aparas de Malha Algodão"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Peso Aproximado (Kg)</label>
+            <input type="number" id="inp-peso" required min="5" max="1000" value="40"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Preço Sugerido (R$/kg)</label>
+            <input type="number" step="0.05" id="inp-preco" required value="1.80"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow mt-2">
+          Publicar Lote no Marketplace
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CERTIFICADO MTR / CDF ==================== -->
+  <div id="modal-mtr" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-2xl border-t-8 border-emerald-700">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-emerald-800 font-extrabold text-sm">
+          <i data-lucide="shield-check" class="w-5 h-5"></i> CERTIFICADO AMBIENTAL (MTR / CDF)
+        </div>
+        <button onclick="closeModal('modal-mtr')" class="text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="mtr-body" class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-2 text-slate-700"></div>
+      <button onclick="closeModal('modal-mtr')" class="w-full bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-sm">
+        Fechar Comprovante
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const defaultLots = [
+      { id: "BAG-101", data: "27/11/2026", empresa: "Facção Textil Vale", cidade: "Gaspar - SC", whats: "5547999990001", cor: "Azul - 100% Algodão", material: "Aparas de Malha Algodão", peso: 45, preco: 1.80, status: "Disponível", comprador: "" },
+      { id: "BAG-102", data: "27/11/2026", empresa: "Malharia Estrela", cidade: "Brusque - SC", whats: "5547999990002", cor: "Verde - Retalhos >30cm", material: "Retalhos Viscose e Malha", peso: 30, preco: 3.50, status: "Disponível", comprador: "" },
+      { id: "BAG-105", data: "27/11/2026", empresa: "Ateliê Sul Moda", cidade: "Blumenau - SC", whats: "5547999990006", cor: "Cinza - Mistos", material: "Sobras Mistas e Aviamentos", peso: 38, preco: 0.45, status: "Disponível", comprador: "" },
+      { id: "BAG-103", data: "26/11/2026", empresa: "Facção Textil Vale", cidade: "Gaspar - SC", whats: "5547999990001", cor: "Vermelho - Sintéticos", material: "Poliéster e Elastano", peso: 60, preco: 0.90, status: "Coletado", comprador: "EcoFibras Reciclagem" },
+      { id: "BAG-104", data: "26/11/2026", empresa: "Confecção Bela Vista", cidade: "Ilhota - SC", whats: "5547999990005", cor: "Azul - 100% Algodão", material: "Meia Malha Fio 30 Penteado", peso: 52, preco: 1.95, status: "Coletado", comprador: "EcoFibras Reciclagem" }
+    ];
+
+    let lots = JSON.parse(localStorage.getItem('fardo_limpo_lots')) || defaultLots;
+    let currentFilter = 'Todos';
+
+    function shareAppWhatsApp() {
+      const url = window.location.href;
+      const text = encodeURIComponent(`Conheça o *Fardo Limpo* — sistema de triagem e compra/venda de resíduos têxteis com certificado MTR:
+${url}`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    function saveLots() {
+      localStorage.setItem('fardo_limpo_lots', JSON.stringify(lots));
+      renderAll();
+    }
+
+    function getBorderClass(cor) {
+      if (cor.startsWith('Azul')) return 'bag-azul';
+      if (cor.startsWith('Vermelho')) return 'bag-vermelho';
+      if (cor.startsWith('Verde')) return 'bag-verde';
+      return 'bag-cinza';
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Disponível') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Disponível</span>';
+      if (status === 'Reservado') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Coleta Agendada</span>';
+      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Coletado • MTR Emitido</span>';
+    }
+
+    function switchView(view) {
+      ['geral', 'gerador', 'comprador'].forEach(v => {
+        document.getElementById('view-' + v).classList.add('hidden');
+        const btn = document.getElementById('btn-' + v);
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-emerald-200');
+      });
+      document.getElementById('view-' + view).classList.remove('hidden');
+      const activeBtn = document.getElementById('btn-' + view);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('text-emerald-200');
+    }
+
+    function updateKPIs() {
+      const totalKg = lots.reduce((acc, l) => acc + Number(l.peso), 0);
+      const dispLots = lots.filter(l => l.status === 'Disponível');
+      const dispKg = dispLots.reduce((acc, l) => acc + Number(l.peso), 0);
+      const totalVal = lots.reduce((acc, l) => acc + (Number(l.peso) * Number(l.preco)), 0);
+      const co2 = totalKg * 2.5;
+
+      document.getElementById('kpi-total-kg').innerText = `${totalKg} kg`;
+      document.getElementById('kpi-disp-kg').innerText = `${dispKg} kg`;
+      document.getElementById('kpi-valor').innerText = `R$ ${totalVal.toFixed(2).replace('.', ',')}`;
+      document.getElementById('kpi-co2').innerText = `${co2.toFixed(1).replace('.', ',')} kg`;
+      document.getElementById('rota-resumo').innerText = `${dispLots.length} lotes disponíveis somando ${dispKg} kg na região`;
+    }
+
+    function renderGerador() {
+      const container = document.getElementById('lista-gerador');
+      document.getElementById('count-gerador').innerText = `${lots.length} registros`;
+      container.innerHTML = lots.map(lot => {
+        const total = (lot.peso * lot.preco).toFixed(2).replace('.', ',');
+        const mtrBtn = lot.status === 'Coletado'
+          ? `<button onclick="showMTR('${lot.id}')" class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg flex items-center gap-1"><i data-lucide="file-check" class="w-3.5 h-3.5"></i> Ver Certificado MTR</button>`
+          : `<span class="text-[11px] text-slate-400">MTR liberado após coleta</span>`;
+
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm ${getBorderClass(lot.cor)} space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold text-slate-400">${lot.id} • ${lot.data}</span>
+                <h4 class="font-bold text-slate-900 text-sm">${lot.cor}</h4>
+                <p class="text-xs text-slate-600">${lot.material} (${lot.empresa})</p>
+              </div>
+              ${getStatusBadge(lot.status)}
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <div class="text-xs">
+                <span class="font-bold text-slate-900">${lot.peso} kg</span>
+                <span class="text-slate-400 mx-1">•</span>
+                <span class="font-bold text-emerald-700">R$ ${total}</span>
+              </div>
+              ${mtrBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterLots(cat, el) {
+      currentFilter = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-slate-900', 'text-white');
+        b.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+      });
+      if (el) {
+        el.classList.add('bg-slate-900', 'text-white');
+        el.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+      }
+      renderComprador();
+    }
+
+    function renderComprador() {
+      const container = document.getElementById('lista-comprador');
+      const filtered = currentFilter === 'Todos'
+        ? lots
+        : lots.filter(l => l.cor.startsWith(currentFilter));
+
+      container.innerHTML = filtered.map(lot => {
+        const total = (lot.peso * lot.preco).toFixed(2).replace('.', ',');
+        const msgWhats = encodeURIComponent(`Olá! Vi o lote ${lot.id} (${lot.cor} - ${lot.peso}kg) no app Fardo Limpo e gostaria de agendar a coleta.`);
+        const actionBtn = lot.status === 'Disponível'
+          ? `<div class="flex gap-2">
+               <a href="https://wa.me/${lot.whats}?text=${msgWhats}" target="_blank" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1">
+                 <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+               </a>
+               <button onclick="reserveLot('${lot.id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl">
+                 Reservar Coleta
+               </button>
+             </div>`
+          : lot.status === 'Reservado'
+          ? `<button onclick="confirmCollection('${lot.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl">
+               Confirmar Pesagem & Emitir MTR
+             </button>`
+          : `<span class="text-xs font-semibold text-emerald-700">Coletado por ${lot.comprador || 'Comprador'}</span>`;
+
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm ${getBorderClass(lot.cor)} space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i> ${lot.cidade} • <strong>${lot.empresa}</strong>
+                </div>
+                <h4 class="font-bold text-slate-900 text-base mt-1">${lot.cor}</h4>
+                <p class="text-xs text-slate-600">${lot.material}</p>
+              </div>
+              ${getStatusBadge(lot.status)}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+              <div>
+                <p class="text-xs text-slate-500">Peso: <strong class="text-slate-900">${lot.peso} kg</strong> (R$ ${lot.preco.toFixed(2).replace('.', ',')}/kg)</p>
+                <p class="text-sm font-extrabold text-emerald-700">Total: R$ ${total}</p>
+              </div>
+              ${actionBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function reserveLot(id) {
+      const lot = lots.find(l => l.id === id);
+      if (lot) {
+        lot.status = 'Reservado';
+        lot.comprador = 'Comprador Parceiro';
+        saveLots();
+      }
+    }
+
+    function confirmCollection(id) {
+      const lot = lots.find(l => l.id === id);
+      if (lot) {
+        lot.status = 'Coletado';
+        saveLots();
+      }
+    }
+
+    function showMTR(id) {
+      const lot = lots.find(l => l.id === id);
+      if (!lot) return;
+      document.getElementById('mtr-body').innerHTML = `
+        <p><strong>Código de Rastreio:</strong> MTR-2026-${lot.id}</p>
+        <p><strong>Gerador:</strong> ${lot.empresa} (${lot.cidade})</p>
+        <p><strong>Destinador Final:</strong> ${lot.comprador || 'EcoFibras Reciclagem'}</p>
+        <p><strong>Resíduo Triado:</strong> ${lot.cor} — ${lot.material}</p>
+        <p><strong>Peso Certificado:</strong> ${lot.peso} kg</p>
+        <p><strong>Data da Destinação:</strong> ${lot.data}</p>
+        <p class="text-emerald-700 font-bold pt-1">✔ Destinação ambientalmente adequada comprovada conforme Política Nacional de Resíduos Sólidos.</p>
+      `;
+      openModal('modal-mtr');
+    }
+
+    function autoPrice() {
+      const cor = document.getElementById('inp-cor').value;
+      const precoInput = document.getElementById('inp-preco');
+      if (cor.startsWith('Azul')) precoInput.value = '1.80';
+      else if (cor.startsWith('Verde')) precoInput.value = '3.50';
+      else if (cor.startsWith('Vermelho')) precoInput.value = '0.90';
+      else precoInput.value = '0.45';
+    }
+
+    function addNewBag(e) {
+      e.preventDefault();
+      const newLot = {
+        id: 'BAG-' + (100 + lots.length + 1),
+        data: new Date().toLocaleDateString('pt-BR'),
+        empresa: document.getElementById('inp-empresa').value,
+        cidade: document.getElementById('inp-cidade').value,
+        whats: document.getElementById('inp-whats').value.replace(/\D/g, ''),
+        cor: document.getElementById('inp-cor').value,
+        material: document.getElementById('inp-material').value,
+        peso: Number(document.getElementById('inp-peso').value),
+        preco: Number(document.getElementById('inp-preco').value),
+        status: 'Disponível',
+        comprador: ''
+      };
+      lots.unshift(newLot);
+      closeModal('modal-novo-bag');
+      saveLots();
+    }
+
+    function updateSimulator() {
+      const kg = Number(document.getElementById('sim-slider').value);
+      const receita = kg * 1.70;
+      const economia = kg * 0.80;
+      document.getElementById('sim-kg-label').innerText = `${kg.toLocaleString('pt-BR')} kg / mês`;
+      document.getElementById('sim-receita').innerText = `R$ ${receita.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+      document.getElementById('sim-economia').innerText = `R$ ${economia.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function renderAll() {
+      updateKPIs();
+      renderGerador();
+      renderComprador();
+      lucide.createIcons();
+    }
+
+    renderAll();
+  </script>
+</body>
+                                                                                </html>
